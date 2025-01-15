@@ -15,7 +15,7 @@ Developers implement a particular interface depending on the type behavior or in
 
 In order to keep the plugins loosely coupled from the Pyut internals, plugins request information and data from Pyut via a Plugin Adapter.  The following diagram shows the class diagram depiction.
 
-Notice that various methods require a callback.  Again in order to loosely couple the plugins from Pyut the PluginManager send request events to Pyut.  Pyut responds by supplying the information via a parameter on the callback.
+Notice that various methods require a callback.  Again in order to loosely couple the plugins from Pyut the PluginManager sends request events to Pyut.  Pyut responds by supplying the information via a parameter on the callback.
 
 
 ```mermaid
@@ -52,7 +52,7 @@ classDiagram
 
 ### Tool Plugins
 
-Tool plugins are the simplest tools to write.  Essentally, they manipulate the current UML frame.
+Tool plugins are the simplest to write.  Essentally, they manipulate the current UML frame.
 
 Developers implement a Pyut Tool by creating a class that implements `ToolPluginInterface`.  The developer fills in the code in the `.doAction()` method.  If the plugin requires some intervention prior to executing the developer implements that code in the `.setOptions()` method.  For example, the plugin may ask a question or present a dialog of options to set prior to execution.  If the method returns *False* the PluginManager assumes the request was cancelled.
 
@@ -95,7 +95,7 @@ classDiagram
 
 I/O plugins are more complex to author.  Their purpose is to allow import of external data that can be transformed into a UML diagram. Conversely, the plugin may export Pyut UML diagrams into an external format. 
 
-To export Pyut UML objects to a different format the developer implements the `.write()` method.  To import some external data and create Pyut UML objects the developer implemnts the `.read()` method.  If the developer needs additional information from the end user prior to the .write() method he should implement the `.setExportOptions()` method.  Conversely, implement `.setImportOptions()` method to get additional information prior to the `.read()` method.
+To export Pyut UML objects to a different format the developer implements the `.write()` method.  To import some external data and create Pyut UML objects the developer implements the `.read()` method.  If the developer needs additional information from the end user prior to the .write() method he should implement the `.setExportOptions()` method.  Conversely, implement the `.setImportOptions()` method to get additional information prior to the `.read()` method.
 
 The developer can choose to implement either of the methods or both if appropriate.  Note that the .write() and .read() methods return a boolean value that indicates success or failure.   The Plugin Manager determines what type of plugin the developer implemented based on whether the `.inputFormat` or .`outputFormat` properties return non-null values.
 
