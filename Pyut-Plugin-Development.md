@@ -140,7 +140,11 @@ classDiagram
 
 ### Simple Tool Plugin
 
-This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected classs variables to rationale values.
+This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  
+
+The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected classs variables to rationale values.
+
+#### Class Constructor
 
 *  `._name` -- The plugin name
 *  `._author` -- The plugin's author
@@ -160,10 +164,60 @@ class ToolTransforms(ToolPluginInterface):
         self.logger: Logger = getLogger(__name__)
 
         self._name      = PluginName('Transformations')
-        self._author    = 'C.Dutoit'
-        self._version   = '1.1'
+        self._author    = 'C.Dutoit/Humberto A. Sanchez II'
+        self._version   = '1.5'
 
-        self._menuTitle = 'Transformations'
+        self._menuTitle = 'Transformation X/Y'
+
+        self._transformX: int = 0
+        self._transformY: int = 0
 
 ```
 
+
+
+Notice we declared a couple of tool instance variable that we will reference later.
+
+#### Implement the .setOptions() method
+
+This tool plugin needs to know how much to transform the UML objects in the x and y direction.  I am not going to show the DlgTransform implementation.  I will leave it as an exercise for the reader.  Essentially, the plugin needs to know how much to translate the selected objects in either the X or Y direction.  Notice that we save the input values to the instance variables we created in the constructor.
+
+```python
+    def setOptions(self) -> bool:
+
+        with DlgTransforms(parent=NO_PARENT_WINDOW) as dlg:
+            if dlg.ShowModal() == OK:
+                self._transformX = dlg.transformX
+                self._transformY = dlg.transformY
+                proceed: bool = True
+            else:
+                proceed = False
+
+        return proceed
+
+```
+
+
+
+#### Implement the .doAction method
+
+Notice that the default for plugins is to require object selection.  Thus the `ToolPluginInterface` plumbing has populated the `._selectedOglObjects` variable.  The code iterates through the selected objects and changes their x,y positions.  At the end the method uses the PluginAdapter to indicate to Pyut that it modified the project.  Additionally, it asks Pyut to refresh the UML frame since it moved various objects.
+
+```python
+    def doAction(self):
+
+        selectedObjects: OglObjects = self._selectedOglObjects
+
+        for obj in selectedObjects:
+            oglObject: OglObject = cast(OglObject, obj)
+            x, y = oglObject.GetPosition()
+            newX: int = x + self._transformX
+            newY: int = y + self._transformY
+
+            self.logger.info(f'x,y: {x},{y} - {newX=} {newY=}')
+            oglObject.SetPosition(newX, newY)
+
+        self._pluginAdapter.indicatePluginModifiedProject()
+        self._pluginAdapter.refreshFrame()
+
+```
