@@ -140,10 +140,15 @@ classDiagram
 
 ### Simple Tool Plugin
 
-This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.
+This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected classs variables to rationale values.
+
+*  `._name` -- The plugin name
+*  `._author` -- The plugin's author
+*  `._versions` -- The plugin version
+*  `._menuTitle` -- The text to display on the Pyut Tools Menu
 
 
-```python=
+```python
 class ToolTransforms(ToolPluginInterface):
     """
      A plugin for making transformations : translation, rotations, ...
