@@ -138,3 +138,27 @@ classDiagram
 
 
 
+### Simple Tool Plugin
+
+This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.
+
+
+```python
+class ToolTransforms(ToolPluginInterface):
+    """
+     A plugin for making transformations : translation, rotations, ...
+    """
+    def __init__(self, pluginAdapter: IPluginAdapter):
+
+        super().__init__(pluginAdapter=pluginAdapter)
+
+        self.logger: Logger = getLogger(__name__)
+
+        self._name      = PluginName('Transformations')
+        self._author    = 'C.Dutoit'
+        self._version   = '1.1'
+
+        self._menuTitle = 'Transformations'
+
+```
+
