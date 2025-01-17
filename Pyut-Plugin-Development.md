@@ -243,8 +243,8 @@ Notice that the default for plugins is to require object selection.  Thus the `T
 The IODTD plugin is an example of an input only IO Plugin.  Its function is to read a DTD file and convert it into a UML class diagram.  The constructor for it is as follows.
 
 ```python
-FORMAT_NAME:                FormatName               = FormatName('DTD')
-PLUGIN_EXTENSION:     PluginExtension     = PluginExtension('dtd')
+FORMAT_NAME:        FormatName        = FormatName('DTD')
+PLUGIN_EXTENSION:   PluginExtension   = PluginExtension('dtd')
 PLUGIN_DESCRIPTION: PluginDescription = PluginDescription('W3C DTD 1.0 file format')
 
 
