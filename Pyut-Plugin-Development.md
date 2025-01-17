@@ -344,8 +344,8 @@ The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function 
 
 ```python
 
-FORMAT_NAME:                FormatName               = FormatName('Wx Image')
-PLUGIN_EXTENSION:     PluginExtension     = PluginExtension('png')
+FORMAT_NAME:        FormatName        = FormatName('Wx Image')
+PLUGIN_EXTENSION:   PluginExtension   = PluginExtension('png')
 PLUGIN_DESCRIPTION: PluginDescription = PluginDescription('png, bmp, tiff, or jpg')
 
 
