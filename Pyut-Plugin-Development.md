@@ -1,6 +1,8 @@
 Pyut Plugin Development
 ----------------------
 
+[TOC]
+
 
 
 ## Introduction
@@ -50,7 +52,11 @@ classDiagram
     }
 ```
 
-### Tool Plugins
+------
+
+
+
+## Tool Plugins
 
 Tool plugins are the simplest to write.  Essentally, they manipulate the current UML frame.
 
@@ -89,9 +95,11 @@ classDiagram
     }
 ```
 
+------
 
 
-### Input/Output Plugins
+
+## Input/Output Plugins
 
 I/O plugins are more complex to author.  Their purpose is to allow import of external data that can be transformed into a UML diagram. Conversely, the plugin may export Pyut UML diagrams into an external format. 
 
@@ -136,15 +144,17 @@ classDiagram
     }
 ```
 
+------
 
 
-### Simple Tool Plugin
+
+## Simple Tool Plugin
 
 This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  
 
 The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected classs variables to rationale values.
 
-#### Class Constructor
+### Class Constructor
 
 *  `._name` -- The plugin name
 *  `._author` -- The plugin's author
@@ -178,7 +188,7 @@ class ToolTransforms(ToolPluginInterface):
 
 Notice we declared a couple of tool instance variable that we will reference later.
 
-#### Implement the .setOptions() method
+### Implement the .setOptions() method
 
 This tool plugin needs to know how much to transform the UML objects in the x and y direction.  I am not going to show the DlgTransform implementation.  I will leave it as an exercise for the reader.  Essentially, the plugin needs to know how much to translate the selected objects in either the X or Y direction.  Notice that we save the input values to the instance variables we created in the constructor.
 
@@ -199,7 +209,7 @@ This tool plugin needs to know how much to transform the UML objects in the x an
 
 
 
-#### Implement the .doAction method
+### Implement the .doAction method
 
 Notice that the default for plugins is to require object selection.  Thus the `ToolPluginInterface` plumbing has populated the `._selectedOglObjects` variable.  The code iterates through the selected objects and changes their x,y positions.  At the end the method uses the PluginAdapter to indicate to Pyut that it modified the project.  Additionally, it asks Pyut to refresh the UML frame since it moved various objects.
 
@@ -222,17 +232,115 @@ Notice that the default for plugins is to require object selection.  Thus the `T
 
 ```
 
-
-
-### Simple Input Only I/O Plugin
+------
 
 
 
-### Simple Output Only I/O Plugin
+## Simple Input Only I/O Plugin
 
-The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function is to provide an image of the current UML diagram.  It allows different format files.  The constructor for it is as follows.
+### Class Constructor
+
+The IODTD plugin is an example of an input only IO Plugin.  Its function is to read a DTD file and convert it into a UML class diagram.  The constructor for it is as follows.
+
+```python
+FORMAT_NAME:                FormatName               = FormatName('DTD')
+PLUGIN_EXTENSION:     PluginExtension     = PluginExtension('dtd')
+PLUGIN_DESCRIPTION: PluginDescription = PluginDescription('W3C DTD 1.0 file format')
 
 
+    def __init__(self, pluginAdapter: IPluginAdapter):
+        super().__init__(pluginAdapter)
+
+        # from super class
+        self._name       = PluginName('IoDTD')
+        self._author   = 'C.Dutoit <dutoitc@hotmail.com>''
+        self._version = '1.0'
+        self._inputFormat  = InputFormat(formatName=FORMAT_NAME, extension=PLUGIN_EXTENSION, description=PLUGIN_DESCRIPTION)
+        self._outputFormat = cast(OutputFormat, None)
+
+        self._fileToImport: str = ''
+
+```
+
+Notice that I/O plugin developers provide the `._name`, `._author`, and `._version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IODTD` sets its ouput format to none since it does not support it.  `IODTD` declares its format name, and a default input format of `.dtd` and in the description declares the specific DTD version it understands.
+
+`IODTD` also declares a protected instance variable that hold the file it will import.
+
+### User Input
+
+The following shows the implementation of both the .setImportOptions and .setExportOptions
+
+```python
+    def setImportOptions(self) -> bool:
+        """
+        We do need to ask for the input file name
+
+        Returns:  'True', we support import
+        """
+        response: SingleFileRequestResponse = self.askForFileToImport(startDirectory=None)
+        if response.cancelled is True:
+            return False
+        else:
+            self._fileToImport = response.fileName
+
+        return True
+
+    def setExportOptions(self) -> bool:
+        return False
+
+```
+
+IODTD does not support exporting thus `.setExportOptions` always returns *False*.  The `.setImportOptions` method pops up a dialog to determine the input file.  Notice that the methods uses a `BasePluginInterface` helper method.  The method is smart enough to only allow selection files of the appropriate input type.  See the graphic of the selection dialog below.
+
+![AskForFileToImport](./AskForFileToImport.png)
+
+
+
+### Implement the .read method
+
+The `.read` method uses a helper class that knows how to parse DTD files can create OGL Classes and Ogl Links.  I will not go into its implementation here.   The method than places each of the UML Classes and the appropriate OGL Links on the UML diagram.  At the end it request a frame refresh and indicates that the UML diagram was modified.
+
+```python
+    def read(self) -> bool:
+        """
+
+        Returns:  True if import succeeded, False if error or cancelled
+        """
+        filename: str = self._fileToImport
+
+        dtdParser: DTDParser = DTDParser()
+
+        dtdParser.open(filename=filename)
+
+        oglClasses: OglClasses = dtdParser.oglClasses
+        for oglClass in oglClasses:
+            self._pluginAdapter.addShape(oglClass)
+
+        oglLinks: OglLinks = dtdParser.links
+        for oglLink in oglLinks:
+            self._pluginAdapter.addShape(oglLink)
+
+        self._pluginAdapter.refreshFrame()
+        wxYield()
+        self._pluginAdapter.indicatePluginModifiedProject()
+
+        return True
+
+
+```
+
+
+
+
+------
+
+
+
+## Simple Output Only I/O Plugin
+
+### Class Constructor
+
+The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function is to provide an image of the current UML diagram.  It can create different image format files.  The constructor for it is as follows.
 
 ```python
 
@@ -271,7 +379,9 @@ Notice that I/O plugin developers provide the `._name`, `._author`, and `._versi
 
 `IOWxImage` also auto selects all the the UML objects on the UML diagram frame.
 
-`IOWxImage` also declares a pair of protected instance variables that hold the values of information that the plugin will get from the end-user
+`IOWxImage` also declares a pair of protected instance variables that hold the values of information that the plugin will get from the end-user.
+
+### User Input
 
 The following shows the implementation of both the .setImportOptions and .setExportOptions.
 
@@ -305,7 +415,9 @@ IOWxImage does not support importing thus `.setImportOptions` always returns *Fa
 
 Notice that once the end-user presses Ok, the code retrieves the image format and outputFileName
 
-Next the IO Plugin developer implements the `.write` method.  Prior to invoking this method, the PluginManager via the IOPluginInterface plumbing passes the UML objects on the current frame to this method.  Since in the constructor the plugin specified `._autoSelectAll = True`, this method get a list of all the objects.  This particular plugin does not use them.  The createScreenImageFile method is a plugin common method that know how to create an image file.  It it returns an error the `.write` method displays an error log.
+Next the IO Plugin developer implements the `.write` method.  Prior to invoking this method, the PluginManager via the IOPluginInterface plumbing passes the UML objects on the current frame to this method.  Since in the constructor the plugin specified `._autoSelectAll = True`, this method get a list of all the objects.  This particular plugin does not use them.  The createScreenImageFile method is a plugin common method that knows how to create an image file.  It it returns an error the `.write` method displays an error log.
+
+### Implement .write Method
 
 ```python
 from pyutplugins.common.Common import createScreenImageFile
