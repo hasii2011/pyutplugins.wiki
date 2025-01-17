@@ -221,3 +221,119 @@ Notice that the default for plugins is to require object selection.  Thus the `T
         self._pluginAdapter.refreshFrame()
 
 ```
+
+
+
+### Simple Input Only I/O Plugin
+
+
+
+### Simple Output Only I/O Plugin
+
+The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function is to provide an image of the current UML diagram.  It allows different format files.  The constructor for it is as follows.
+
+
+
+```python
+
+FORMAT_NAME:                FormatName               = FormatName('Wx Image')
+PLUGIN_EXTENSION:     PluginExtension     = PluginExtension('png')
+PLUGIN_DESCRIPTION: PluginDescription = PluginDescription('png, bmp, tiff, or jpg')
+
+
+def __init__(self, pluginAdapter: IPluginAdapter):
+        """
+
+        Args:
+            pluginAdapter:  A class that implements IPluginAdapter
+        """
+        super().__init__(pluginAdapter=pluginAdapter)
+
+        self.logger: Logger = getLogger(__name__)
+
+        self._name    = PluginName('Wx Image')
+        self._author  = 'Humberto A. Sanchez II'
+        self._version = '0.90'
+
+        self._inputFormat  = cast(InputFormat, None)
+        self._outputFormat = OutputFormat(formatName=FORMAT_NAME, extension=PLUGIN_EXTENSION, description=PLUGIN_DESCRIPTION)
+
+        self._autoSelectAll = True     # we are taking a picture of the entire diagram
+
+        self._imageFormat:    WxImageFormat = cast(WxImageFormat, None)
+        self._outputFileName: str                   = cast(str, None)
+
+````
+
+
+
+Notice that I/O plugin developers provide the `._name`, `._author`, and `._version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IOWxImage` sets its input format to none since it does not support it.  `IOWxImage` declares its format name, and a default output format of `.png` and in the description declares the other output formats.
+
+`IOWxImage` also auto selects all the the UML objects on the UML diagram frame.
+
+`IOWxImage` also declares a pair of protected instance variables that hold the values of information that the plugin will get from the end-user
+
+The following shows the implementation of both the .setImportOptions and .setExportOptions.
+
+`````
+    def setImportOptions(self) -> bool:
+        return False
+
+    def setExportOptions(self) -> bool:
+        """
+        Popup the options dialog
+
+        Returns:
+            if False, the export will be cancelled.
+        """
+        with DlgWxImageOptions(None) as dlg:
+            if dlg.ShowModal() == OK:
+                self.logger.warning(f'{dlg.imageFormat=} {dlg.outputFileName=}')
+                self._imageFormat        = dlg.imageFormat
+                self._outputFileName = dlg.outputFileName
+
+            else:
+                self.logger.warning(f'Cancelled')
+                return False
+        return True
+
+`````
+
+IOWxImage does not support importing thus `.setImportOptions` always returns *False*.  The `.setExportOptions` method pops up a dialog to determine where the output file should be placed and what format it should be.  I will not shows its implementation but the following is a graphic of the dialog.
+
+![DlgWxImageOptions](./images/DlgWxImageOptions.png)
+
+Notice that once the end-user presses Ok, the code retrieves the image format and outputFileName
+
+Next the IO Plugin developer implements the `.write` method.  Prior to invoking this method, the PluginManager via the IOPluginInterface plumbing passes the UML objects on the current frame to this method.  Since in the constructor the plugin specified `._autoSelectAll = True`, this method get a list of all the objects.  This particular plugin does not use them.  The createScreenImageFile method is a plugin common method that know how to create an image file.  It it returns an error the `.write` method displays an error log.
+
+```python
+from pyutplugins.common.Common import createScreenImageFile
+
+from pyutplugins.ioplugins.wximage.WxImageFormat import WxImageFormat
+
+def write(self, oglObjects: OglObjects):
+        """
+        Write data
+
+        Args:
+            oglObjects:     list of exported objects
+        """
+        pluginAdapter:       IPluginAdapter      = self._pluginAdapter
+        frameInformation: FrameInformation = self._frameInformation
+        pluginAdapter.deselectAllOglObjects()
+
+        imageType: BitmapType = WxImageFormat.toWxBitMapType(self._imageFormat)
+        extension: str                = self._imageFormat.__str__()
+        filename:  str                 = f'{self._outputFileName}.{extension}'
+
+        status: bool = createScreenImageFile(frameInformation=frameInformation,
+                                             imagePath=Path(filename),
+                                             imageType=imageType)
+        if status is False:
+            msg: str = f'Error on image write to {filename}'
+            self.logger.error(msg)
+            MessageBox(message=msg, caption='Error', style=OK)
+
+```
+
