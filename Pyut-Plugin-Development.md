@@ -9,6 +9,16 @@ Pyut Plugin Development
 
 Developing a plugin is the easiest way to enhance [Pyut](https://github.com/hasii2011/pyut) functionality.  Developers can extend the types of data Pyut can export and the types of data or documents it can produce.  Additionally, Pyut plugins can extend the functionality and behavior of the editor.
 
+## Definitions
+
+| OGL  | Object Graphics Library.  This is a custom Pyut library not related to the wxPython library of the same name. |
+| ---- | ------------------------------------------------------------ |
+|      |                                                              |
+|      |                                                              |
+|      |                                                              |
+
+
+
 ## Plugin Types
 
 Developers implement a particular interface depending on the type behavior or input/output that a developer wishes to implement.
@@ -17,7 +27,7 @@ Developers implement a particular interface depending on the type behavior or in
 
 In order to keep the plugins loosely coupled from the Pyut internals, plugins request information and data from Pyut via a Plugin Adapter.  The following diagram shows the class diagram depiction.
 
-Notice that various methods require a callback.  Again in order to loosely couple the plugins from Pyut the PluginManager sends request events to Pyut.  Pyut responds by supplying the information via a parameter on the callback.
+Notice that various methods require a callback.  Again, in order to loosely couple the plugins from Pyut the `PluginManager` sends request events to Pyut.  Pyut responds by supplying the information via a parameter on the supplied callback.
 
 
 ```mermaid
@@ -58,9 +68,9 @@ classDiagram
 
 ## Tool Plugins
 
-Tool plugins are the simplest to write.  Essentally, they manipulate the current UML frame.
+Tool plugins are the simplest to write.  Essentially, they manipulate the current UML frame.
 
-Developers implement a Pyut Tool by creating a class that implements `ToolPluginInterface`.  The developer fills in the code in the `.doAction()` method.  If the plugin requires some intervention prior to executing the developer implements that code in the `.setOptions()` method.  For example, the plugin may ask a question or present a dialog of options to set prior to execution.  If the method returns *False* the PluginManager assumes the request was cancelled.
+Developers implement a Pyut Tool by creating a class that implements `ToolPluginInterface`.  See the following UML diagram.  The developer fills in the code in the `doAction` method.  If the plugin requires some intervention prior to executing the developer implements that code in the `setOptions` method.  For example, the plugin may ask a question or present a dialog of options to set prior to execution.  If the method returns *False* the PluginManager assumes that the user cancelled the action.
 
 
 ```mermaid
@@ -101,11 +111,20 @@ classDiagram
 
 ## Input/Output Plugins
 
-I/O plugins are more complex to author.  Their purpose is to allow import of external data that can be transformed into a UML diagram. Conversely, the plugin may export Pyut UML diagrams into an external format. 
+I/O plugins are more complex to author.  Their purpose is to allow the import of structured external data that can be transformed into a UML diagram. Conversely, the plugin may export Pyut UML diagrams into a structured external format. 
 
-To export Pyut UML objects to a different format the developer implements the `.write()` method.  To import some external data and create Pyut UML objects the developer implements the `.read()` method.  If the developer needs additional information from the end user prior to the .write() method he should implement the `.setExportOptions()` method.  Conversely, implement the `.setImportOptions()` method to get additional information prior to the `.read()` method.
+*   A developer exports Pyut UML objects to a different format via the .write() method.
+*   A developer imports structured external data and creates Pyut UML objects via the .read() method.
+*   If the developer needs additional information from the end user prior to invocation of the .write() method he should implement the `setExportOptions` method.  
+*   Conversely, the developer implements the `setImportOptions` method to get additional information prior to execution of `read` method.
 
-The developer can choose to implement either of the methods or both if appropriate.  Note that the .write() and .read() methods return a boolean value that indicates success or failure.   The Plugin Manager determines what type of plugin the developer implemented based on whether the `.inputFormat` or .`outputFormat` properties return non-null values.
+The developer can choose to implement either of the methods or both if appropriate.  
+
+>   [!NOTE]
+>
+>   Note that the `write` and `read` methods return *True* or *False* to indicate success or failure.  
+
+ The Plugin Manager determines the plugin type based on whether the `inputFormat` or `outputFormat` properties return non-null values.
 
 
 ```mermaid
@@ -150,16 +169,16 @@ classDiagram
 
 ## Simple Tool Plugin
 
-This section details a simple tool plugin that does a simple transform on the currently selected Ogl objects on the current UML Frame.  
+This section details a simple tool plugin that does a simple transform on the currently selected OGL objects on the current UML Frame.  
 
-The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected classs variables to rationale values.
+The first task is to create the class and subclass it from the abstract class `ToolPluginInterface`.  Additionally, the developer should set the following protected class variables to rationale values.
 
 ### Class Constructor
 
-*  `._name` -- The plugin name
-*  `._author` -- The plugin's author
-*  `._versions` -- The plugin version
-*  `._menuTitle` -- The text to display on the Pyut Tools Menu
+*  `_name` -- The plugin name
+*  `_author` -- The plugin's author
+*  `_versions` -- The plugin version
+*  `_menuTitle` -- The text to display on the Pyut Tools Menu
 
 
 ```python
@@ -188,9 +207,9 @@ class ToolTransforms(ToolPluginInterface):
 
 Notice we declared a couple of tool instance variable that we will reference later.
 
-### Implement the .setOptions() method
+### Implement the setOptions method
 
-This tool plugin needs to know how much to transform the UML objects in the x and y direction.  I am not going to show the DlgTransform implementation.  I will leave it as an exercise for the reader.  Essentially, the plugin needs to know how much to translate the selected objects in either the X or Y direction.  Notice that we save the input values to the instance variables we created in the constructor.
+This tool plugin needs to know how much to transform the UML objects in the x and y direction.  I am not going to show the `DlgTransforms` implementation.  I will leave it as an exercise for the reader.  Essentially, the plugin needs to know how much to translate the selected objects in either the X or Y direction.  Notice that we save the input values to the instance variables we created in the constructor.
 
 ```python
     def setOptions(self) -> bool:
@@ -209,9 +228,13 @@ This tool plugin needs to know how much to transform the UML objects in the x an
 
 
 
-### Implement the .doAction method
+### Implement the doAction method
 
-Notice that the default for plugins is to require object selection.  Thus the `ToolPluginInterface` plumbing has populated the `._selectedOglObjects` variable.  The code iterates through the selected objects and changes their x,y positions.  At the end the method uses the PluginAdapter to indicate to Pyut that it modified the project.  Additionally, it asks Pyut to refresh the UML frame since it moved various objects.
+>   [!IMPORTANT]
+>
+>   Notice that by default plugins require object selection. 
+
+The `ToolPluginInterface` plumbing populates the _selectedOglObjects variable.  The code iterates through the selected objects and changes their x,y positions.  At the end the method uses the PluginAdapter to indicate to Pyut that it modified the project.  Additionally, it asks Pyut to refresh the UML frame since it moved various objects.
 
 ```python
     def doAction(self):
@@ -262,9 +285,9 @@ PLUGIN_DESCRIPTION: PluginDescription = PluginDescription('W3C DTD 1.0 file form
 
 ```
 
-Notice that I/O plugin developers provide the `._name`, `._author`, and `._version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IODTD` sets its ouput format to none since it does not support it.  `IODTD` declares its format name, and a default input format of `.dtd` and in the description declares the specific DTD version it understands.
+Notice that I/O plugin developers provide the `_name`, `_author`, and `_version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IODTD` sets its ouput format to `None` since it does not support it.  `IODTD` declares its format name, a default input format of `dtd` and in the description declares the specific supported DTD version.
 
-`IODTD` also declares a protected instance variable that hold the file it will import.
+`IODTD` also declares a protected instance variable that holds the imported file name.
 
 ### User Input
 
@@ -290,15 +313,15 @@ The following shows the implementation of both the .setImportOptions and .setExp
 
 ```
 
-IODTD does not support exporting thus `.setExportOptions` always returns *False*.  The `.setImportOptions` method pops up a dialog to determine the input file.  Notice that the methods uses a `BasePluginInterface` helper method.  The method is smart enough to only allow selection files of the appropriate input type.  See the graphic of the selection dialog below.
+IODTD does not support exporting thus, `setExportOptions` always returns *False*.  The `setImportOptions` method pops up a dialog to determine the input file.  Notice that the method uses a `BasePluginInterface.askForFileToImport()` helper method.  The method is smart enough to only allow selection files of the appropriate input type.  See the graphic of the selection dialog below.
 
-![AskForFileToImport](./AskForFileToImport.png)
+![AskForFileToImport](./images/AskForFileToImport.png)
 
 
 
 ### Implement the .read method
 
-The `.read` method uses a helper class that knows how to parse DTD files can create OGL Classes and Ogl Links.  I will not go into its implementation here.   The method than places each of the UML Classes and the appropriate OGL Links on the UML diagram.  At the end it request a frame refresh and indicates that the UML diagram was modified.
+The `read` method uses a helper class that knows how to parse DTD files and can create OGL Classes and OGL Links.  I will not delve into its implementation.   The method then places each of the UML Classes and the appropriate OGL Links on the UML diagram.  At the end it request a frame refresh and indicates that the UML diagram was modified.
 
 ```python
     def read(self) -> bool:
@@ -340,7 +363,7 @@ The `.read` method uses a helper class that knows how to parse DTD files can cre
 
 ### Class Constructor
 
-The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function is to provide an image of the current UML diagram.  It can create different image format files.  The constructor for it is as follows.
+The `IOWxImage` plugin is an example of an output only IO Plugin.  Its function is to provide an image of the current UML diagram.  It can create images in different formats.  The constructor for it is as follows.
 
 ```python
 
@@ -375,11 +398,11 @@ def __init__(self, pluginAdapter: IPluginAdapter):
 
 
 
-Notice that I/O plugin developers provide the `._name`, `._author`, and `._version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IOWxImage` sets its input format to none since it does not support it.  `IOWxImage` declares its format name, and a default output format of `.png` and in the description declares the other output formats.
+Notice that I/O plugin developers provide the `_name`, `_author`, and `_version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IOWxImage` sets its input format to none since it does not support it.  `IOWxImage` declares its format name, a default output format of `.png` and in the description declares the other output formats.
 
-`IOWxImage` also auto selects all the the UML objects on the UML diagram frame.
+`IOWxImage` also requests that the `IOPluginInterface` auto select all the the UML objects on the UML diagram frame.
 
-`IOWxImage` also declares a pair of protected instance variables that hold the values of information that the plugin will get from the end-user.
+`IOWxImage` also declares a pair of protected instance variables that hold the values of information that the plugin will request from the end-user.
 
 ### User Input
 
@@ -409,13 +432,13 @@ The following shows the implementation of both the .setImportOptions and .setExp
 
 `````
 
-IOWxImage does not support importing thus `.setImportOptions` always returns *False*.  The `.setExportOptions` method pops up a dialog to determine where the output file should be placed and what format it should be.  I will not shows its implementation but the following is a graphic of the dialog.
+IOWxImage does not support importing thus `setImportOptions` always returns *False*.  The `setExportOptions` method pops up a dialog to determine where the output file should be placed and what format it should be.  I will not show its implementation, but the following is a graphic of the dialog.
 
 ![DlgWxImageOptions](./images/DlgWxImageOptions.png)
 
 Notice that once the end-user presses Ok, the code retrieves the image format and outputFileName
 
-Next the IO Plugin developer implements the `.write` method.  Prior to invoking this method, the PluginManager via the IOPluginInterface plumbing passes the UML objects on the current frame to this method.  Since in the constructor the plugin specified `._autoSelectAll = True`, this method get a list of all the objects.  This particular plugin does not use them.  The createScreenImageFile method is a plugin common method that knows how to create an image file.  It it returns an error the `.write` method displays an error log.
+Next the IO Plugin developer implements the `write` method.  Prior to invoking this method, the PluginManager via the IOPluginInterface plumbing passes the UML objects on the current frame to this method.  Since in the constructor the plugin specified `_autoSelectAll = True`, this method get a list of all the objects.  This particular plugin does not use them.  The `createScreenImageFile()` method is a plugin common method that knows how to create an image file.  It returns an error the `write` method displays an error log.
 
 ### Implement .write Method
 
