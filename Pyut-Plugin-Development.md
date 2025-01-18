@@ -13,8 +13,6 @@ Developing a plugin is the easiest way to enhance [Pyut](https://github.com/hasi
 |      |                                                              |
 |      |                                                              |
 
-
-
 ## Plugin Types
 
 Developers implement a particular interface depending on the type behavior or input/output that a developer wishes to implement.
@@ -24,7 +22,6 @@ Developers implement a particular interface depending on the type behavior or in
 In order to keep the plugins loosely coupled from the Pyut internals, plugins request information and data from Pyut via a Plugin Adapter.  The following diagram shows the class diagram depiction.
 
 Notice that various methods require a callback.  Again, in order to loosely couple the plugins from Pyut the `PluginManager` sends request events to Pyut.  Pyut responds by supplying the information via a parameter on the supplied callback.
-
 
 ```mermaid
 classDiagram
@@ -57,17 +54,13 @@ classDiagram
         + createLink(linkInformation, callback)
     }
 ```
-
 ------
-
-
 
 ## Tool Plugins
 
 Tool plugins are the simplest to write.  Essentially, they manipulate the current UML frame.
 
 Developers implement a Pyut Tool by creating a class that implements `ToolPluginInterface`.  See the following UML diagram.  The developer fills in the code in the `doAction` method.  If the plugin requires some intervention prior to executing the developer implements that code in the `setOptions` method.  For example, the plugin may ask a question or present a dialog of options to set prior to execution.  If the method returns *False* the PluginManager assumes that the user cancelled the action.
-
 
 ```mermaid
 classDiagram
@@ -100,11 +93,7 @@ classDiagram
         -str __composeWildCardSpecification()
     }
 ```
-
 ------
-
-
-
 ## Input/Output Plugins
 
 I/O plugins are more complex to author.  Their purpose is to allow the import of structured external data that can be transformed into a UML diagram. Conversely, the plugin may export Pyut UML diagrams into a structured external format. 
@@ -158,11 +147,7 @@ classDiagram
         + write(oglObjects)
     }
 ```
-
 ------
-
-
-
 ## Simple Tool Plugin
 
 This section details a simple tool plugin that does a simple transform on the currently selected OGL objects on the current UML Frame.  
@@ -175,7 +160,6 @@ The first task is to create the class and subclass it from the abstract class `T
 *  `_author` -- The plugin's author
 *  `_versions` -- The plugin version
 *  `_menuTitle` -- The text to display on the Pyut Tools Menu
-
 
 ```python
 class ToolTransforms(ToolPluginInterface):
@@ -199,8 +183,6 @@ class ToolTransforms(ToolPluginInterface):
 
 ```
 
-
-
 Notice we declared a couple of tool instance variable that we will reference later.
 
 ### Implement the setOptions method
@@ -221,8 +203,6 @@ This tool plugin needs to know how much to transform the UML objects in the x an
         return proceed
 
 ```
-
-
 
 ### Implement the doAction method
 
@@ -250,11 +230,7 @@ The `ToolPluginInterface` plumbing populates the _selectedOglObjects variable.  
         self._pluginAdapter.refreshFrame()
 
 ```
-
 ------
-
-
-
 ## Simple Input Only I/O Plugin
 
 ### Class Constructor
@@ -313,8 +289,6 @@ IODTD does not support exporting thus, `setExportOptions` always returns *False*
 
 ![AskForFileToImport](./images/AskForFileToImport.png)
 
-
-
 ### Implement the .read method
 
 The `read` method uses a helper class that knows how to parse DTD files and can create OGL Classes and OGL Links.  I will not delve into its implementation.   The method then places each of the UML Classes and the appropriate OGL Links on the UML diagram.  At the end it request a frame refresh and indicates that the UML diagram was modified.
@@ -344,17 +318,8 @@ The `read` method uses a helper class that knows how to parse DTD files and can 
         self._pluginAdapter.indicatePluginModifiedProject()
 
         return True
-
-
 ```
-
-
-
-
 ------
-
-
-
 ## Simple Output Only I/O Plugin
 
 ### Class Constructor
@@ -391,8 +356,6 @@ def __init__(self, pluginAdapter: IPluginAdapter):
         self._outputFileName: str                   = cast(str, None)
 
 ````
-
-
 
 Notice that I/O plugin developers provide the `_name`, `_author`, and `_version` values.  Additionally, I/O plugins need to declare the input and output format.  In this case, `IOWxImage` sets its input format to none since it does not support it.  `IOWxImage` declares its format name, a default output format of `.png` and in the description declares the other output formats.
 
@@ -467,4 +430,8 @@ def write(self, oglObjects: OglObjects):
             MessageBox(message=msg, caption='Error', style=OK)
 
 ```
+------
 
+## Final Thoughts
+
+This plugin module provides an easy way to extend Pyut functionality.
