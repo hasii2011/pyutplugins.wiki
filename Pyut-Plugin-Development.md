@@ -1,10 +1,6 @@
 Pyut Plugin Development
 ----------------------
 
-[TOC]
-
-
-
 ## Introduction
 
 Developing a plugin is the easiest way to enhance [Pyut](https://github.com/hasii2011/pyut) functionality.  Developers can extend the types of data Pyut can export and the types of data or documents it can produce.  Additionally, Pyut plugins can extend the functionality and behavior of the editor.
