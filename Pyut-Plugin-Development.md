@@ -434,4 +434,4 @@ def write(self, oglObjects: OglObjects):
 
 ## Final Thoughts
 
-This plugin module provides an easy way to extend Pyut functionality.
+The plugin module provides an easy way to extend Pyut functionality.  The developer can work on the currently displayed elements, or can export them to another format, and finally the developer can import data that fits the UML model
